@@ -62,6 +62,12 @@ def route(obs_agreement: float, cos_density: float | None = None,
     if obs_agreement < 0.05:
         return "flag_near_floor"
     if obs_agreement < 0.15:
+        # palette feasibility: nn50 needs >= 51 training units; with 5-fold
+        # frozen folds (80% train) that means n_perts >= 64. On smaller panels
+        # fall back to shrinkage rather than committing an undefined estimator
+        # (the failure mode disclosed as the Datlinger guide-pair miss).
+        if n_perts is not None and n_perts < 64:
+            return "lw_shrinkage"
         return "centroid_nn50"
     if obs_agreement < 0.8:
         return "centroid_nn10"
