@@ -3,5 +3,5 @@ Version: 1.0.4
 Depends: R (>= 4.1.0)
 Imports: stats, utils
 License: MIT + file LICENSE
-MD5sum: 2966831f797554bb75696d4fe6d76cc7
+MD5sum: 4a07d7555cabbc23bc8a7f58cb0f9014
 NeedsCompilation: yes
