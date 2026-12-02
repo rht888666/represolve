@@ -68,6 +68,11 @@ route <- function(obs_agreement = NULL, cos_density = NULL, n_perts = NULL) {
         return("flag_near_floor")
     }
     if (obs_agreement < 0.15) {
+        # palette feasibility: nn50 needs >= 51 training units (~64 perturbations
+        # at 5-fold 80% train); fall back to shrinkage on smaller panels.
+        if (!is.null(n_perts) && !is.na(n_perts) && n_perts < 64) {
+            return("lw_shrinkage")
+        }
         return("centroid_nn50")
     }
     if (obs_agreement < 0.8) {
