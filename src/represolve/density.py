@@ -197,3 +197,41 @@ def blend_nn_scores(
     w10 = (50.0 - k) / 40.0
     w10 = float(np.clip(w10, 0.0, 1.0))
     return w10 * float(nn10_score) + (1.0 - w10) * float(nn50_score)
+
+
+def centering_gap(half_a: np.ndarray, half_b: np.ndarray,
+                  mask_fraction: float = 0.1, n_genes: int = 5000,
+                  seed_base: int = 1000) -> dict:
+    """Pre-scoring confound indicator: obs_agreement under pooled vs
+    per-partition centering, and their gap Delta = obs_pp - obs_pool.
+
+    A large positive Delta means the partition carries mean-structure shift
+    (batch/donor/lane effects): pooled-centering agreement is depressed
+    algebraically by the opposing offsets, so the screen should be
+    batch-corrected before routing. Computable before any hidden-gene
+    scoring. See manuscript centering sensitivity analysis.
+    """
+    A = np.asarray(half_a, dtype=np.float64)
+    B = np.asarray(half_b, dtype=np.float64)
+    M = (A + B) / 2.0
+    sel = np.argsort(-M.var(axis=0), kind="stable")[:n_genes]
+    mpool = M[:, sel].mean(0)
+    mA = A[:, sel].mean(0)
+    mB = B[:, sel].mean(0)
+
+    def _pearson(a, b):
+        a = a - a.mean(); b = b - b.mean()
+        d = np.linalg.norm(a) * np.linalg.norm(b)
+        return float(a @ b / d) if d > 0 else np.nan
+
+    out = {}
+    for cent in ("pool", "pp"):
+        As = A[:, sel] - (mpool if cent == "pool" else mA)
+        Bs = B[:, sel] - (mpool if cent == "pool" else mB)
+        vals = []
+        for i in range(len(A)):
+            o = np.random.RandomState(seed_base + i).rand(len(sel)) < mask_fraction
+            vals.append(_pearson(As[i, o], Bs[i, o]))
+        out[cent] = float(np.nanmedian(vals))
+    return {"obs_pool": out["pool"], "obs_pp": out["pp"],
+            "delta": out["pp"] - out["pool"]}

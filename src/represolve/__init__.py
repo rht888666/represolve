@@ -18,6 +18,7 @@ from .models import (
 )
 from .density import (
     adaptive_nn_k,
+    centering_gap,
     blend_nn_scores,
     cosine_knn_density,
     observed_agreement,

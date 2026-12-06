@@ -1,3 +1,8 @@
+## [1.0.5] - 2026-12-06
+### Fixed
+- `centering_gap` (pooled vs per-partition centering diagnostic, Δ confound indicator) now exported at package top level, matching the manuscript Methods.
+- `route()` nn50 palette-feasibility fallback (panels < 64 units route to shrinkage) and the nn10-minimum rule now match Table 3 exactly.
+
 # Changelog
 
 ## 1.0.4 — 2026-11-24
